@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="description" content="A browser-based endless 3D driving game. Weave through two-way traffic, set your own difficulty, and chase the finish distance.">
-<title>นมเย็น | ส่งของในเมือง</title>
+<title>นมเย็น | ขับชิลล์</title>
 <meta name="theme-color" content="#0b0e10">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
@@ -161,15 +161,26 @@ button:active{transform:translateY(2px)}
 #hud{left:50%!important;right:auto!important;top:auto!important;bottom:10px!important;transform:translateX(-50%);width:auto!important;height:auto!important}
 #spd,#spd small{display:inline!important;color:#3d405b!important;text-shadow:none!important;font-family:Mitr,sans-serif!important}#spd{font-size:20px!important}#spd small{font-size:11px!important;margin-left:4px;letter-spacing:0}
 #dev{opacity:.5}
+</style><style>
+#job,#cash,#go~.row2 #mpBtn{display:none!important}
+#menu{background:linear-gradient(90deg,rgba(10,14,22,.82),rgba(10,14,22,.5) 45%,transparent 70%)!important}
+#menu h1{color:#fff!important;-webkit-text-fill-color:#fff}#tag,#menu label,#menu .lab{color:#e2e8f0!important}
+#gar{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button,select,#hud{background:rgba(15,20,30,.55)!important;color:#fff!important;border:1px solid #ffffff3d!important;box-shadow:none!important;border-radius:14px!important;backdrop-filter:blur(10px)}
+#go,.seg button.on{background:#fff!important;color:#111827!important;border:0!important}
+
+#spd,#spd small{color:#fff!important}
+#gar button{padding:6px 12px;font-size:13px}
+#camb{display:none;position:fixed;z-index:6;top:8px;left:10px;padding:7px 12px}body.play #camb{display:block}
 </style></head>
 <body>
 <div id="hud"><div id="spd">0<small>กม./ชม.</small></div><div id="dist"></div><div id="lvl"></div></div><div id="bar"><i></i><b class="pin" id="pinMe"></b><b class="pin" id="pinOp"></b></div><div id="tmr"></div><canvas id="mm" width="400" height="400"></canvas><button id="pb" aria-label="หยุดเกม"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
 <div id="menu">
- <div id="mhead"><h1>ส่งของในเมือง</h1><div id="tag">รับพัสดุ ส่งทั่วเมือง</div></div>
+ <div id="mhead"><h1>ขับชิลล์</h1><div id="tag">เลือกรถ แต่งรถ แล้วออกไปขับเล่น</div></div>
  <div id="mbody">
   <div id="mleft">
    <div id="lvbox"><button id="lvm" aria-label="Previous level">−</button><div class="lvc"><span class="lab">START AT LEVEL</span><input id="lv" type="number" min="1" max="999999" value="1" inputmode="numeric"></div><button id="lvp" aria-label="Next level">+</button></div><label style="font-size:11px;letter-spacing:2px;color:#4fc3ff;text-align:center">ฉาก <select id="bsel" style="font:inherit;color:#fff;background:#0f1626;border:1px solid #ffffff33;border-radius:10px;padding:6px 10px;margin-left:6px"><option value="0">ป่าสน</option><option value="1">ทะเลทราย</option><option value="2">ซากุระ</option><option value="3">หุบเขาใบไม้ร่วง</option><option value="4">ทุ่งหิมะ</option><option value="5">ชายทะเล</option></select></label>
-   <div id="colrow"><span class="lab">สีรถ</span><span id="sw"></span></div>
+   <div id="gar"><button data-c="m"></button><button data-c="rim"></button><button data-c="glow"></button><button data-c="low"></button></div><div id="colrow"><span class="lab">สีรถ</span><span id="sw"></span></div>
   </div>
   <div id="mright">
    <button id="go" class="big">เริ่มขับ</button>
@@ -204,7 +215,7 @@ button:active{transform:translateY(2px)}
  <div id="mpWait" style="display:none"><div id="mpCodeBig"></div><button id="mpCancel" class="pill">CANCEL</button></div>
  <div id="mpStat"></div></div>
 <div id="mpmsg"></div><div id="mpinfo"></div>
-<div id="flash"></div><div id="job"></div><div id="cash"></div><div id="toast"></div>
+<div id="flash"></div><button id="camb" data-c="cam"></button><div id="job"></div><div id="cash"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -677,7 +688,7 @@ function startLevel(){ac&&ac.state==='suspended'&&ac.resume();clearTraffic();cle
 function begin(){const lo=$('o3').value==='l';readOpts();
  if(lo!==lowQ){lowQ=lo;renderer.setPixelRatio(lo?1:Math.min(devicePixelRatio,matchMedia('(hover:none) and (pointer:coarse)').matches?1.25:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=!lo;scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true})}
  if(touch&&fsReq&&!fsOn()){try{const r=fsReq.call(fsE);r&&r.catch&&r.catch(()=>{})}catch(e){}try{screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
- setLevel(1);startLevel();goal=1e9;tl=1e9;gate.visible=false;job=null;newJob()}
+ setLevel(1);startLevel();goal=1e9;tl=1e9;gate.visible=false;job={on:false};mark.visible=false;useCar()}
 function showRes(win){document.exitPointerLock&&document.exitPointerLock();$('res').style.display='flex';$('rt').textContent=win?'LEVEL '+level+' COMPLETE':why;
  $('rs').innerHTML=win?'⏱ <b>'+fmtT(runT)+'</b> &nbsp; <span style="color:#ffd34a;letter-spacing:3px">'+'★'.repeat(lastRec.runStars)+'☆'.repeat(3-lastRec.runStars)+'</span><br>'+(lastRec.nb?'🏆 NEW BEST TIME!':'Best '+fmtT(lastRec.best))+' · limit '+fmtT(limitOf(level))+'<br><span style="opacity:.7">Next: level '+(level+1)+' · '+((2000+350*(level+1))/1000).toFixed(2)+' km · faster, denser traffic</span>':'Level '+level+' · '+Math.round(s)+' m of '+goal+' m';$('rb2').style.display=win?'block':'none';$('rb').textContent=(win?'NEXT LEVEL ▶':'TRY AGAIN')+(touch?'':' (SPACE)')}
 $('rb').onclick=()=>{if(MP){if(MP.gone)$('pm').onclick();else mpRematch();return}setLevel(state==='won'?level+1:level);startLevel()};
@@ -728,7 +739,7 @@ function minimap(px,pz,yw){const R=200,cy0=R+60,sc=.36,KL=4,KM=KL/sc,fx=-Math.si
  const nx=R+Math.sin(yw)*(R-22),ny=R-Math.cos(yw)*(R-22);mmc.fillStyle='#ff5a4f';mmc.beginPath();mmc.arc(nx,ny,15,0,7);mmc.fill();mmc.fillStyle='#fff';mmc.font='700 19px sans-serif';mmc.textAlign='center';mmc.textBaseline='middle';mmc.fillText('N',nx,ny+1);
  mmc.restore()}
 setLevel(level);$('lv').value=level;
-PALS.forEach((p,i)=>{const b=document.createElement('button');b.style.background='#'+p.base.toString(16).padStart(6,'0');b.setAttribute('aria-label','Car colour '+(i+1));b.onclick=()=>setCol(i);$('sw').appendChild(b)});
+PALS.forEach((p,i)=>{const b=document.createElement('button');b.style.setProperty('background','#'+p.base.toString(16).padStart(6,'0'),'important');b.setAttribute('aria-label','Car colour '+(i+1));b.onclick=()=>setCol(i);$('sw').appendChild(b)});
 try{const sv=JSON.parse(localStorage.getItem('er_opts')||'null');if(sv){for(const k of['o1','o3','o4','o5']){const el=$(k);if(sv[k]!=null&&[...el.options].some(o=>o.value===sv[k]))el.value=sv[k]}if(sv.ci>=0&&sv.ci<PALS.length)ci=sv.ci}else if(touch)$('o5').value='1'}catch(e){}
 readOpts();syncSeg();setCol(ci);for(const k of['o1','o3','o4','o5'])$(k).addEventListener('change',()=>{readOpts();saveOpts()});
 /* ---------- multiplayer: 2 players, PeerJS (WebRTC), no server of your own ---------- */
@@ -1283,6 +1294,16 @@ function taxi(){const gap=job.at-s;
  if(Math.abs(gap)<14&&d>2&&v<3){if(!job.on){const dist=500+Math.round(Math.random()*15)*100;job={on:true,fare:35+dist/100*6,hit:0};setMark(s+dist,false);say('ได้พัสดุแล้ว ไปส่งกัน')}
   else{const pay=Math.max(20,job.fare-job.hit*20)+(job.hit?0:10);money+=pay;try{localStorage.setItem('courier_money',money)}catch(e){}say('ส่งถึงที่ ได้เงิน '+pay+' บาท');newJob()}return}
  $('job').textContent=(job.on?'ส่งพัสดุ':'รับพัสดุ')+' อีก '+Math.max(0,Math.round(gap))+' ม.'+(Math.abs(gap)<60?' ชิดขวาแล้วจอด':'');$('cash').textContent='฿'+money.toLocaleString()}
+let cfg={m:0,rim:0,glow:0,low:0,cam:0};try{Object.assign(cfg,JSON.parse(localStorage.getItem('nomyen_car')))}catch(e){}
+const MODELS=[pcar],W0=wheels.slice();
+for(const k of[{L:1.05,roof:.9,W:1.04},{L:.9,roof:1.1,W:.97}]){const t={...TY.sport};for(const p in k)if(typeof t[p]==='number')t[p]*=k[p];const c=buildCar(t,PALS[ci],2);c.g.visible=false;carRoot.add(c.g);MODELS.push(c)}
+const WH=MODELS.map((c,i)=>i?c.wheels.slice():W0),RIM=[0xd9dde3,0x222428,0xd4a84b,0xff5d8f],GLOW=[null,0x38bdf8,0xff4fd8,0x7cff6b];
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(2.6,5).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({transparent:true,opacity:.4,depthWrite:false,blending:THREE.AdditiveBlending}));glow.position.y=.08;carRoot.add(glow);
+function useCar(){MODELS.forEach((c,i)=>{c.g.visible=i===cfg.m;c.g.position.y=cfg.low?-.07:0;c.recolor(PALS[ci])});wheels.splice(0,wheels.length,...WH[cfg.m]);rimM.color.set(RIM[cfg.rim]);glow.visible=!!GLOW[cfg.glow];if(GLOW[cfg.glow])glow.material.color.set(GLOW[cfg.glow]);
+ $('o4').value='cnhf'[cfg.cam];readOpts();try{localStorage.setItem('nomyen_car',JSON.stringify(cfg))}catch(e){}
+ for(const b of document.querySelectorAll('[data-c]')){const k=b.dataset.c;b.textContent={m:['สปอร์ต GT','ซูเปอร์คาร์','คูเป้'],rim:['ล้อเงิน','ล้อดำ','ล้อทอง','ล้อชมพู'],glow:['ไฟใต้ท้อง: ปิด','ไฟฟ้า','ไฟชมพู','ไฟเขียว'],low:['ช่วงล่างปกติ','โหลดเตี้ย'],cam:['มุม: ตามหลัง','มุม: ใกล้','มุม: สูง','มุม: ฝากระโปรง']}[k][cfg[k]]}}
+for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{const k=b.dataset.c;cfg[k]=(cfg[k]+1)%{m:3,rim:4,glow:4,low:2,cam:4}[k];useCar()};
+$('sw').addEventListener('click',()=>useCar());useCar();
 function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);if(paused){draw();return}
  const play=state==='play',dead=state==='dead';
  if(dead){crashT+=dt;tscale=crashSev>.4?clamp(.22+crashT*.9,.22,1):1}else tscale=1;
@@ -1323,7 +1344,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  $('spd').firstChild.nodeValue=Math.round(v*3.6);
  const pl=state!=='menu';{const tt=MP?runT:Math.max(tl,0);$('tmr').textContent=pl?(tt/60|0)+':'+(tt%60).toFixed(1).padStart(4,'0'):'';$('tmr').style.color=tl<10?'#ff5a4a':'#fff'}$('lvl').innerHTML=pl?'LEVEL '+level+(TT[level]?'<br><span>BEST '+fmtT(TT[level].b)+'</span>':''):'';$('dist').textContent=pl?(s/1000).toFixed(2)+' / '+(goal/1000).toFixed(2)+' km':'';
  $('bar').firstElementChild.style.width=pl?clamp(s/goal*100,0,100)+'%':'0';
- city();if(play&&job)taxi();fxUpdate(dtc);
+ fxUpdate(dtc);
  minimap(carRoot.position.x,carRoot.position.z,yaw);
  draw()}
 /* ---------- procedural detail, player car only ---------- */
