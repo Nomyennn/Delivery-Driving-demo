@@ -1,5 +1,5 @@
 // Endless Roads service worker: network-first, falls back to cache when offline
-const C = 'endless-roads-v3';
+const C = 'endless-roads-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
