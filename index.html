@@ -1,0 +1,65 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>นมเย็น ส่งด่วน</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&display=swap" rel="stylesheet"><style>
+html,body{margin:0;height:100%;overflow:hidden;background:#bde0fe;font-family:Mitr,sans-serif;color:#3d405b;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#g{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;overflow:hidden}
+@media(orientation:portrait){#g{left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:rotate(90deg)}}
+canvas{display:block}.box,button{position:absolute;background:#fffaf0;border:3px solid #3d405b;border-radius:18px;box-shadow:0 3px 0 #3d405b;color:#3d405b;font:500 15px Mitr,sans-serif}
+.box{padding:5px 12px;white-space:nowrap}#cash{left:16px;top:10px}#job{left:50%;top:10px;transform:translateX(-50%)}#spd{left:50%;bottom:12px;transform:translateX(-50%)}
+#map{position:absolute;right:16px;top:10px;width:96px;height:96px;border:3px solid #3d405b;border-radius:18px;background:#8d99ae}
+button{width:64px;height:64px;bottom:16px;padding:0;touch-action:none}button.on{background:#fff1a8}
+svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 8%;background:linear-gradient(90deg,#bde0fef2 45%,#bde0fe00)}
+h1{margin:0;font-size:42px}#go{position:static;width:auto;height:auto;padding:10px 44px;font-size:22px;background:#ff8fab;margin-top:14px}
+</style></head><body><div id="g">
+<div class="box" id="cash"></div><div class="box" id="job"></div><div class="box" id="spd"></div><canvas id="map" width="192" height="192"></canvas>
+<button data-k="l" style="left:18px" aria-label="ซ้าย"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button data-k="r" style="left:96px" aria-label="ขวา"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<button data-k="d" style="right:96px" aria-label="เบรกหรือถอย"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+<button data-k="u" style="right:18px" aria-label="เร่ง"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+<div id="menu"><h1>นมเย็น ส่งด่วน</h1><div>ขับทั่วเมือง รับกล่อง ส่งให้ถึงบ้าน<br>พัฒนาโดย นมเย็น</div><button id="go">เริ่มส่งของ</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const $=i=>document.getElementById(i),T=THREE,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
+const G=$('g'),R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));G.prepend(R.domElement);
+const S=new T.Scene();S.background=new T.Color(0xbde0fe);S.fog=new T.Fog(0xbde0fe,70,210);
+const cam=new T.PerspectiveCamera(60,1,.5,400);S.add(new T.HemisphereLight(0xffffff,0x887766,.75));const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(30,60,20);S.add(sun);
+function fit(){const w=G.clientWidth,h=G.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener('resize',fit);fit();
+const mats={},M=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c})),geo=new T.BoxGeometry(1,1,1),ball=new T.SphereGeometry(1,10,8);
+function box(p,w,h,d,c,x,y,z,g=geo){const o=new T.Mesh(g,M(c));o.scale.set(w,h,d);o.position.set(x,y,z);p.add(o);return o}
+const B=40,N=7,H=B*N/2,roads=[...Array(N+1)].map((_,i)=>i*B-H),blocks=[];
+box(S,600,1,600,0x8ccf7e,0,-.6,0);
+for(const r of roads){box(S,12,.1,B*N+12,0x6d7285,r,0,0);box(S,B*N+12,.1,12,0x6d7285,0,.01,r);for(let u=-H+10;u<H;u+=8)if(Math.abs(((u+H)%B)-B/2)<12){box(S,.3,.1,3,0xfff6d6,r,.05,u);box(S,3,.1,.3,0xfff6d6,u,.06,r)}}
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x=-H+B*i+B/2,z=-H+B*j+B/2;box(S,28,.3,28,0xe8e2d0,x,.1,z);
+ if((i*3+j)%8==4){box(S,24,.4,24,0x8ccf7e,x,.2,z);for(let k=0;k<7;k++){const a=x+rnd(-9,9),b=z+rnd(-9,9);box(S,.6,2,.6,0x9c6b4a,a,1,b);box(S,2,2,2,0x59a96a,a,3,b,ball)}}
+ else for(const dx of[-6.5,6.5])for(const dz of[-6.5,6.5]){const h=rnd(5,14),a=x+dx,b=z+dz;box(S,11,h,11,pick([0xffc8dd,0xa9d6ff,0xfff1a8,0xcaffbf,0xe2cfff,0xffd6a5]),a,h/2,b);box(S,12,1,12,pick([0xef6f6c,0x5b8def,0xf4a259]),a,h+.5,b);for(let y=2.5;y<h-1;y+=3.5)box(S,11.2,1.2,8,0xfff6d6,a,y,b)}
+ blocks.push([x,z])}
+function car(c){const g=new T.Group();box(g,2.2,.9,4,c,0,.9,0);box(g,2,.9,2,0xfffaf0,0,1.8,-.4);for(const x of[-1.1,1.1])for(const z of[-1.3,1.3])box(g,.4,.9,.9,0x2b2d42,x,.5,z);S.add(g);return g}
+const me=car(0xff8fab);box(me,1.6,1,1.4,0xe0a96d,0,2.8,-.4);
+const traffic=[...Array(14)].map((_,i)=>({g:car(pick([0x5b8def,0xf4a259,0x59a96a,0x9b7ede])),road:roads[i%(N+1)],ax:i%2,dir:i%4<2?1:-1,u:rnd(-H,H),v:rnd(7,12)}));
+const goal=new T.Group();const beam=new T.Mesh(new T.CylinderGeometry(3,3,18,20,1,true),new T.MeshBasicMaterial({color:0xff5d8f,transparent:true,opacity:.35,depthWrite:false}));beam.position.y=9;goal.add(beam);const parcel=box(goal,2,1.6,2,0xe0a96d,0,1.2,0);S.add(goal);
+const arrow=new T.Mesh(new T.ConeGeometry(.7,2,4).rotateX(Math.PI/2),M(0xff5d8f));S.add(arrow);
+let money=0;try{money=+localStorage.getItem('nomyen_money')||0}catch(e){}
+let x=3,z=-B/2,a=0,v=0,on=false,play=false,fare=0,note='',noteT=0;
+function next(){let nx,nz;do{nx=pick(roads);nz=pick(roads.slice(0,-1))+rnd(12,28);if(Math.random()<.5)[nx,nz]=[nz,nx]}while(Math.hypot(nx-x,nz-z)<60);goal.position.set(nx,0,nz);parcel.visible=!on}next();
+function say(t){note=t;noteT=2.5}
+const K={};for(const b of document.querySelectorAll('[data-k]')){const set=s=>e=>{e.preventDefault();K[b.dataset.k]=s;b.classList.toggle('on',s)};b.onpointerdown=set(true);b.onpointerup=b.onpointercancel=b.onpointerleave=set(false)}
+const keys={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d'};onkeydown=e=>{if(keys[e.key])K[keys[e.key]]=true};onkeyup=e=>{if(keys[e.key])K[keys[e.key]]=false};
+$('go').onclick=()=>{play=true;$('menu').style.display='none'};
+const mc=$('map').getContext('2d'),mp=u=>(u+H+8)*192/(H*2+16),dot=(px,pz,c,r)=>{mc.fillStyle=c;mc.beginPath();mc.arc(mp(-px),mp(-pz),r,0,7);mc.fill()};
+let last=performance.now();const look=new T.Vector3();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
+ if(play){v+=((K.u?22:0)-(K.d?(v>0?34:10):0))*dt;if(!K.u&&!K.d)v*=1-1.2*dt;v=Math.max(-8,Math.min(24,v));a+=((K.l?1:0)-(K.r?1:0))*2*dt*Math.max(-1,Math.min(1,v/8));x+=Math.sin(a)*v*dt;z+=Math.cos(a)*v*dt}
+ x=Math.max(-H-5,Math.min(H+5,x));z=Math.max(-H-5,Math.min(H+5,z));
+ for(const[bx,bz]of blocks){const dx=x-bx,dz=z-bz,E=15.2;if(Math.abs(dx)<E&&Math.abs(dz)<E){if(Math.abs(dx)>Math.abs(dz))x=bx+Math.sign(dx)*E;else z=bz+Math.sign(dz)*E;v*=1-3*dt}}
+ for(const t of traffic){t.u+=t.v*t.dir*dt;if(Math.abs(t.u)>H)t.u=-Math.sign(t.u)*H;const lane=t.road+(t.ax?-3:3)*t.dir,px=t.ax?t.u:lane,pz=t.ax?lane:t.u;t.g.position.set(px,0,pz);t.g.rotation.y=t.ax?t.dir*Math.PI/2:(t.dir>0?0:Math.PI);
+  const d=Math.hypot(x-px,z-pz);if(play&&d<3){x+=(x-px)/(d||1)*(3-d);z+=(z-pz)/(d||1)*(3-d);if(Math.abs(v)>6){v*=.3;if(on)fare=Math.max(20,fare-10);say('ชนแล้ว ขับระวังหน่อย')}}}
+ const gx=goal.position.x,gz=goal.position.z,dist=Math.hypot(gx-x,gz-z);
+ if(play&&dist<5&&Math.abs(v)<4){if(!on){on=true;fare=40+Math.round(rnd(0,60));say('รับกล่องแล้ว ไปส่งกัน')}else{on=false;money+=fare;say('ส่งสำเร็จ ได้ '+fare+' บาท');try{localStorage.setItem('nomyen_money',money)}catch(e){}}next()}
+ me.position.set(x,0,z);me.rotation.y=a;me.children[me.children.length-1].visible=on;
+ arrow.position.set(x,5,z);arrow.lookAt(gx,5,gz);
+ const sx=Math.sin(a),sz=Math.cos(a);cam.position.lerp(look.set(x-sx*14,9,z-sz*14),Math.min(1,dt*5));cam.lookAt(x+sx*6,1.5,z+sz*6);
+ noteT-=dt;$('cash').textContent='฿'+money.toLocaleString();$('spd').textContent=Math.round(Math.abs(v)*3.6)+' กม./ชม.';
+ $('job').textContent=noteT>0?note:(on?'ส่งกล่อง':'รับกล่อง')+' อีก '+Math.round(dist)+' ม.'+(dist<25?' ชะลอแล้วเข้าวง':'');
+ mc.clearRect(0,0,192,192);mc.fillStyle='#e8e2d0';for(const[bx,bz]of blocks)mc.fillRect(mp(-bx)-11,mp(-bz)-11,22,22);dot(gx,gz,'#ff2d6f',8);dot(x,z,'#3d405b',7);
+ R.render(S,cam)}
+cam.position.set(x,9,z-14);requestAnimationFrame(loop);
+</script></body></html>
